@@ -1280,44 +1280,76 @@ void AnimationTrackEditTypeAnimation::draw_key(int p_index, float p_pixels_sec, 
 
 		Rect2 rect(from_x, int(get_size().height - fh) / 2, to_x - from_x, fh);
 
-		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
-		Color bg = color;
-		bg.r = 1 - color.r;
-		bg.g = 1 - color.g;
-		bg.b = 1 - color.b;
-		draw_rect(rect, bg);
+		Color label_color(0.75, 0.75, 0.75);
+		Color key_color(0.35, 0.35, 0.35);
+		Color bg_color(0.2, 0.2, 0.2);
 
-		Vector<Vector2> points;
-		Vector<Color> colors = { color };
+		draw_rect(rect, bg_color);
+
 		{
 			Ref<Animation> ap_anim = ap->get_animation(anim);
 
-			for (int i = 0; i < ap_anim->get_track_count(); i++) {
-				float h = (rect.size.height - 2) / ap_anim->get_track_count();
+			float h = 6;
+			float y_margin = 2;
+			float y_delta = (rect.size.height - h - y_margin*2) / ap_anim->get_track_count();
 
-				int y = 2 + h * i + h / 2;
+			for (int i = 0; i < ap_anim->get_track_count(); i++) {
+
+				float y = y_delta * i + y_margin;
 
 				for (int j = 0; j < ap_anim->track_get_key_count(i); j++) {
 					float ofs = ap_anim->track_get_key_time(i, j);
-					int x = p_x + ofs * p_pixels_sec + 2;
+					float x = p_x + ofs * p_pixels_sec;
 
-					if (x < from_x || x >= (to_x - 4)) {
+					int w = 6;
+
+					if (x < from_x - w || x > to_x ) {
 						continue;
 					}
 
-					points.push_back(Point2(x, y));
-					points.push_back(Point2(x + 1, y));
+					x -= w/2;
+					if (x < from_x) {
+						w -= from_x - x;
+						x = from_x;
+					}
+					if (x + w > to_x) {
+						w = to_x - x;
+					}
+					Rect2 anim_key_rect(x, y, w, h);
+
+					RS::get_singleton()->canvas_item_add_rect(get_canvas_item(), anim_key_rect, key_color, false);
 				}
 			}
-		}
 
-		if (points.size() > 2) {
-			RS::get_singleton()->canvas_item_add_multiline(get_canvas_item(), points, colors);
+			Vector<String> marker_names = ap_anim->get_marker_names();
+			for (int i = 0; i < marker_names.size(); i++) {
+				String marker_name = marker_names[i];
+				Color marker_color = ap_anim->get_marker_color(marker_name);
+				double marker_time = ap_anim->get_marker_time(marker_name);
+
+				int x = p_x + marker_time * p_pixels_sec;
+				if (x < from_x || x > to_x) {
+					continue;
+				}
+
+				int w = 6;
+				x -= w / 2;
+				if (x < from_x) {
+					w -= from_x - x;
+					x = from_x;
+				}
+				if (x + w > to_x) {
+					w = to_x - x;
+				}
+				Rect2 anim_key_rect(x, y_margin, w, h);
+
+				RS::get_singleton()->canvas_item_add_rect(get_canvas_item(), anim_key_rect, marker_color, false);
+			}
 		}
 
 		int limit = to_x - from_x - 4;
 		if (limit > 0) {
-			draw_string(font, Point2(from_x + 2, int(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), anim, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color);
+			draw_string(font, Point2(from_x + 2, int(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), anim, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, label_color);
 		}
 
 		if (p_selected) {

@@ -2678,6 +2678,41 @@ void AnimationTrackEdit::draw_key(int p_index, float p_pixels_sec, int p_x, bool
 		}
 	}
 
+	if (animation->track_get_type(track) == Animation::TYPE_VALUE) {
+
+		bool use_monospace_font = EDITOR_GET("interface/theme/use_monospace_font_for_editor_symbols");
+
+		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
+		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
+		if (use_monospace_font) {
+			font = get_theme_font(SNAME("source"), EditorStringName(EditorFonts));
+			font_size = get_theme_font_size(SNAME("source_size"), EditorStringName(EditorFonts));
+		}
+
+		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
+		color.a = 0.2;
+
+		String text;
+		Variant key_value = animation->track_get_key_value(track, p_index);
+		if (key_value.get_type() == Variant::OBJECT) {
+			Object *object = key_value;
+			if (Resource *resource = Object::cast_to<Resource>(object)) {
+				text = resource->get_name();
+			}
+			else {
+				text = object->get_class_name();
+			}
+		}
+		else {
+			text = key_value.to_json_string();
+		}
+
+		draw_string(font, Vector2(p_x + icon_to_draw->get_width(),
+			int(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)),
+			text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color);
+
+	}
+
 	// Use a different color for the currently hovered key.
 	// The color multiplier is chosen to work with both dark and light editor themes,
 	// and on both unselected and selected key icons.
