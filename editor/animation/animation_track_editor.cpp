@@ -2667,7 +2667,39 @@ void AnimationTrackEdit::draw_key(int p_index, float p_pixels_sec, int p_x, bool
 			if (i > 0) {
 				text += ", ";
 			}
-			text += args[i].get_construct_string();
+
+
+			//Ref<Resource> res = p_variant;
+			//if (res.is_valid()) {
+			//	String res_text;
+
+			//	// Try external function.
+			//	if (p_encode_res_func) {
+			//		res_text = p_encode_res_func(p_encode_res_ud, res);
+			//	}
+			//	// Try path, because it's a file.
+			//	if (res_text.is_empty() && res->get_path().is_resource_file()) {
+			//		// External resource.
+			//		String path = res->get_path();
+			//		res_text = encode_resource_reference(path);
+			//	}
+
+			//	// Could come up with some sort of text.
+			//	if (!res_text.is_empty()) {
+			//		p_store_string_func(p_store_string_ud, res_text);
+			//		break;
+			//	}
+			//}
+			auto a = args[i];
+			Object* obj = args[i];
+			if (Resource *resource = Object::cast_to<Resource>(obj)) {
+				String name = resource->get_name();
+				name = name == "" ? "no_name" : name;
+				text += name;
+			}
+			else {
+				text += args[i].get_construct_string();
+			}
 		}
 		text += ")";
 
